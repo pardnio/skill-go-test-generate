@@ -90,6 +90,8 @@ go list -m >/dev/null 2>&1 || { echo "error: not a Go module — run 'go mod ini
 | 存在且 package 為 `<pkg>_test` | **AUGMENT** | 內容逐字保留；對既有 `func Test` 名稱去重後，將未測 exported 符號的新 `TestXxx` 追加至檔末 |
 | 存在且 package 為內部白箱 `<pkg>` | **SKIP** | 跳過並報告（external 測試無法併入同檔；不另開檔以維持單檔慣例）|
 
+分類前讀 `CHANGELOG.md` 定位差異：「破壞性變更」全部項目逐項比對 `<dir>` 內既有 `*_test.go`（首行帶生成標記者為本 skill 先前產物），命中即直接修改（規則 6「逐字保留」的唯一例外）；回應中列出命中項與改動。
+
 ### 指令序列
 ```bash
 DIRTY=$(git status --porcelain | awk '{print $NF}')
@@ -354,6 +356,7 @@ go build / go test ./<dir>/... 全綠。
 - [ ] 已輸出 scoped 覆蓋率（total + per-func），coverage profile 走 `mktemp` 未落 working tree
 - [ ] source 變更僅限**確定真實 bug 的最小修正**並列入 `SOURCE MODIFIED`；無依據之值歧異未動 source；未順手 refactor／改簽章
 - [ ] **未**執行 `git add` / `commit` / `push`
+- [ ] 已依 `CHANGELOG.md`「破壞性變更」逐項比對既有 `*_test.go`，命中項與改動已列入回應
 
 ---
 
@@ -373,6 +376,17 @@ go build / go test ./<dir>/... 全綠。
 | 修正需改 exported 簽章／跨檔重構／需設計裁定 | 停手回報，不臆測修改 |
 | 行為歧異但無 doc／無契約 | 不動 source；assert 觀察值 + TODO，列入報告 |
 | 工作樹有其他 dirty 檔 | 不影響；本 skill 不碰 git |
+
+---
+
+## CHANGELOG 維護
+
+修改本 skill 的 `SKILL.md` 時，同一次改動內：
+
+1. 更新 `CHANGELOG.md` 的「最新改動」日期
+2. 本次含移除行為或需既有 `*_test.go` 端處理的變更（如生成標記格式、package 命名、檔名規則）→ 寫進「破壞性變更」（一項一行、新者在上，寫明「既有檔中找什麼 → 改成什麼」）；新增與修正不記錄。CHANGELOG 不寫版號
+
+**為何：** 讀完整 `SKILL.md` 即得最新規範；CHANGELOG 只負責快速定位既有產物與最新規範的差異，命中即直接修改。只記破壞性變更，檔案不隨改動無限增長，落後多次的專案也能一次看完必須處理的項目；新增與修正的結果已在現行規範內，重跑即自動取得。
 
 ---
 
